@@ -70,6 +70,24 @@ The main entry point. Contains only:
 | `klipper-tmc-autotune.cfg` | TMC autotune plugin config |
 | `adxlmcu.cfg` | Standalone ADXL345 MCU (used for resonance testing without toolboard) |
 | `vibrations-profiler.cfg` | Vibrations profiler config |
+| `phase-correction.cfg` | (draft, in `upgrade-2026-12/`) klipper-phase-correction: X via `adxl345 nhk`, AWD Y via the bed-top `adxl345 kusba`; never the `awdsync` chip |
+
+### MCU firmware (`firmware/`)
+
+Saved Kalico build config per MCU, so a Kalico update needs no `menuconfig` from memory.
+
+| File | Board | Flash method |
+|---|---|---|
+| `main.config` | ZNP-K1 STM32F401, 32 KiB bootloader, USART1 | microSD (`X_4.bin` + `elegoo_k1.bin`) |
+| `nhk.config` | Nitehawk-36 RP2040, `INITIAL_PINS=!gpio8` | `make flash` (RP2040 ROM bootloader) |
+| `eddy.config` | BTT Eddy RP2040, eddy-ng firmware extra | `make flash` |
+| `awd_sync.config` | AWD sync RP2040, `INITIAL_PINS=gpio8` | `make flash` |
+| `pico_mmu.config` | Pico MMU STM32G0B1, Katapult at 0x8002000 | Katapult `flashtool.py` |
+| `chamber.config` | EBB42 STM32G0B1, Katapult at 0x8002000 | Katapult (install it first with DFU if missing) |
+| `katapult/g0b1-usb.config` | Katapult for the STM32G0B1 boards | DFU |
+
+`firmware/build-all.sh` builds every board into `~/firmware-builds/<board>/` (outside the Kalico tree). It never flashes.
+`upgrade-2026-12/RUNBOOK.md` is the procedure for the Kalico v2026.12 + eddy-ng upgrade.
 
 ---
 
@@ -83,7 +101,7 @@ The main entry point. Contains only:
 | Extruder | LDO Orbiter v2.5 |
 | Y-axis | AWD (dual stepper_y + stepper_y1) |
 | Z-axis | Dual Z with z_tilt |
-| MMU | [LH Stinger Pico MMU](https://github.com/lhndo/LH-Stinger/wiki/Pico-MMU) (PICO_MMU — RP2040) |
+| MMU | [LH Stinger Pico MMU](https://github.com/lhndo/LH-Stinger/wiki/Pico-MMU) (PICO_MMU — STM32G0B1, Katapult) |
 | Chamber controller | BTT EBB42 (STM32G0B1) — circulation fan + SSR chamber heater |
 | Enclosure | Bentobox filtration |
 | Remote access | Obico (moonraker-obico) |
