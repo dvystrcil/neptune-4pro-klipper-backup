@@ -47,7 +47,10 @@ Test build on Kalico v2026.10 (2026-12-18): all six boards compiled.
 
 CAUTION: Stop Klipper before you flash: `sudo systemctl stop klipper`.
 
-rp2040 boards (nhk, eddy, awd_sync). Repeat for each board:
+CAUTION: The nhk (Nitehawk-36) has the LDO Katapult bootloader (app at 0x10004000). `nhk.config` uses RPXXXX_FLASH_START_4000 since 2026-12-18.
+Flash the nhk with flashtool.py `-f ~/firmware-builds/nhk/klipper.bin`, like the Pico MMU. A 0x0100 build does not boot.
+
+rp2040 boards without a bootloader (eddy, awd_sync). Add `NOSUDO=1` (udev rule 99-rp2040-boot.rules). Repeat for each board:
 
     cd ~/klipper
     make KCONFIG_CONFIG=~/printer_data/config/firmware/eddy.config OUT=$HOME/firmware-builds/eddy/ \
@@ -55,7 +58,6 @@ rp2040 boards (nhk, eddy, awd_sync). Repeat for each board:
 
 | Board | by-id serial |
 |---|---|
-| nhk | usb-Klipper_rp2040_31363131320347A8-if00 |
 | eddy | usb-Klipper_rp2040_45474E621B0483CA-if00 |
 | awd_sync | usb-Klipper_rp2040_E66368254F3F4F24-if00 |
 

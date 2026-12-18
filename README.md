@@ -79,11 +79,13 @@ Saved Kalico build config per MCU, so a Kalico update needs no `menuconfig` from
 | File | Board | Flash method |
 |---|---|---|
 | `main.config` | ZNP-K1 STM32F401, 32 KiB bootloader, USART1 | microSD (`X_4.bin` + `elegoo_k1.bin`) |
-| `nhk.config` | Nitehawk-36 RP2040, `INITIAL_PINS=!gpio8` | `make flash` (RP2040 ROM bootloader) |
+| `nhk.config` | Nitehawk-36 RP2040, `INITIAL_PINS=!gpio8`, LDO Katapult at 0x10004000 | Katapult `flashtool.py -f` |
 | `eddy.config` | BTT Eddy RP2040, eddy-ng firmware extra | `make flash` |
 | `awd_sync.config` | AWD sync RP2040, `INITIAL_PINS=gpio8` | `make flash` |
 | `pico_mmu.config` | Pico MMU STM32G0B1, Katapult at 0x8002000 | Katapult `flashtool.py` |
 | `chamber.config` | EBB42 STM32G0B1, Katapult at 0x8002000 | Katapult (installed 2026-12-18 over DFU) |
+
+RP2040 boards without a bootloader (eddy, awd_sync) flash without sudo: `make ... NOSUDO=1 flash`. This needs `/etc/udev/rules.d/99-rp2040-boot.rules` (`2e8a:0003`, `MODE=0660`, `GROUP=plugdev`), added 2026-12-18. STM32 DFU has `99-stm32-dfu.rules`.
 | `katapult/g0b1-usb.config` | Katapult for the STM32G0B1 boards | DFU |
 
 `firmware/build-all.sh` builds every board into `~/firmware-builds/<board>/` (outside the Kalico tree). It never flashes.
