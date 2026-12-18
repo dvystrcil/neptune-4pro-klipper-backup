@@ -26,7 +26,7 @@ for b in "${BOARDS[@]}"; do
   rm -rf "$out"; mkdir -p "$out"
   if make -C "$KLIPPER" KCONFIG_CONFIG="$cfg" OUT="$out" olddefconfig >"$out/build.log" 2>&1 &&
      make -C "$KLIPPER" KCONFIG_CONFIG="$cfg" OUT="$out" -j"$JOBS" >>"$out/build.log" 2>&1; then
-    art=$(ls "$out"klipper.uf2 "$out"klipper.bin 2>/dev/null | head -1)
+    art="$out"klipper.bin; [ -f "$out"klipper.uf2 ] && art="$out"klipper.uf2
     sz=$(stat -c %s "$art")
     echo "OK    $b  $(basename "$art") ${sz}B  $(grep -m1 '^CONFIG_MCU=' "$cfg")"
     echo "$ver" > "$out/VERSION"
