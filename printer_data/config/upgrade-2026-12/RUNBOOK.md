@@ -10,7 +10,7 @@ Nothing in this folder is active. No file here is included by printer.cfg.
   tap_threshold 400, tap_samples_stddev 0.030, tap_max_samples 7, tap_start_z 2.5,
   tap_target_z -0.3, tap_speed 2.0, offsets X -53.36 Y -2, PRINT_START tap_adjust 0.175.
 - MCU firmware: main/nhk/eddy Kalico v0.12.0-743, Awd_Sync v0.12.0-116,
-  PICO_MMU Kalico v2026.03.00 (Katapult), chamber EBB42 BTT stock v0.10.0 (2022).
+  PICO_MMU Kalico v2026.03.00 (Katapult), chamber EBB42 BTT stock v0.10.0 (2022; Katapult + Kalico v2026.03.00 since 2026-12-18).
 
 ## Why Kalico and eddy-ng go together
 
@@ -65,19 +65,17 @@ Pico MMU (has Katapult):
       -d /dev/serial/by-id/usb-Klipper_stm32g0b1xx_4600390008504D4D35383820-if00 \
       -f ~/firmware-builds/pico_mmu/klipper.bin
 
-Chamber EBB42 (Katapult unknown). The chamber build expects Katapult at 0x8002000.
+Chamber EBB42 (Katapult installed 2026-12-18 over DFU, then Kalico v2026.03.00).
+Flash it like the Pico MMU, with its own serial path:
 
-1. Run `flashtool.py -d /dev/serial/by-id/usb-Klipper_stm32g0b1xx_4900490008504D4D35383820-if00 -r`.
-2. Run `ls /dev/serial/by-id/`.
-3. If a `usb-katapult_stm32g0b1xx_4900...` device shows, flash it like the Pico MMU.
-4. If no Katapult device shows, install Katapult with DFU (steps 5 to 8).
+    python3 ~/katapult/scripts/flashtool.py \
+      -d /dev/serial/by-id/usb-Klipper_stm32g0b1xx_4900490008504D4D35383820-if00 \
+      -f ~/firmware-builds/chamber/klipper.bin
 
-WARNING: The next command erases the whole chip. Use the chamber board only.
+Stock flash backup (before Katapult): `~/firmware-backups/chamber-ebb42-stock-20261218.bin`.
 
-5. Hold BOOT, press RESET, release BOOT. `dfu-util -l` must show `0483:df11`.
-6. Run `sudo dfu-util -a 0 -d 0483:df11 --dfuse-address 0x08000000:force:mass-erase:leave -D ~/katapult/out/katapult.bin`.
-7. Check that `usb-katapult_stm32g0b1xx_...` shows in `/dev/serial/by-id/`.
-8. Flash `~/firmware-builds/chamber/klipper.bin` with flashtool.py like the Pico MMU.
+CAUTION: Always give flashtool.py `-f`. Without `-f`, it flashes `~/klipper/out/klipper.bin`.
+Use `-s` for a status check. `-q` is a CAN query, and on USB it flashes too.
 
 Main board (ZNP, SD card, OpenNept4une method):
 

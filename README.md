@@ -83,7 +83,7 @@ Saved Kalico build config per MCU, so a Kalico update needs no `menuconfig` from
 | `eddy.config` | BTT Eddy RP2040, eddy-ng firmware extra | `make flash` |
 | `awd_sync.config` | AWD sync RP2040, `INITIAL_PINS=gpio8` | `make flash` |
 | `pico_mmu.config` | Pico MMU STM32G0B1, Katapult at 0x8002000 | Katapult `flashtool.py` |
-| `chamber.config` | EBB42 STM32G0B1, Katapult at 0x8002000 | Katapult (install it first with DFU if missing) |
+| `chamber.config` | EBB42 STM32G0B1, Katapult at 0x8002000 | Katapult (installed 2026-12-18 over DFU) |
 | `katapult/g0b1-usb.config` | Katapult for the STM32G0B1 boards | DFU |
 
 `firmware/build-all.sh` builds every board into `~/firmware-builds/<board>/` (outside the Kalico tree). It never flashes.
