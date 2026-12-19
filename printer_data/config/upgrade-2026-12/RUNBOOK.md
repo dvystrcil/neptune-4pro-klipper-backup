@@ -97,6 +97,7 @@ After flashing: `sudo systemctl start klipper`. Check that all six MCUs report v
 ### 5. Recalibrate eddy-ng
 
 Source: ~/eddy-ng/docs/calibration.md (v0.1-188). Z homing needs the calibration, so do not run a full `G28` first.
+Do not use the CALIBRATE_EDDY macro for this: it runs FULL_HOME and `G28 Z` before setup.
 
 1. Clear the bed and clean the nozzle. Filament on the nozzle makes Z=0 too high.
 2. Run `G28 X Y`.
