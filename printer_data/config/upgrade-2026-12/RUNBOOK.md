@@ -94,27 +94,30 @@ After flashing: `sudo systemctl start klipper`. Check that all six MCUs report v
 2. Apply it (Claude can do this over ssh).
 3. Restart Klipper.
 
-### 5. Recalibrate eddy-ng
+### 5. Recalibrate eddy-ng (what worked on 2026-12-18)
 
 Source: ~/eddy-ng/docs/calibration.md (v0.1-188). Z homing needs the calibration, so do not run a full `G28` first.
 Do not use the CALIBRATE_EDDY macro for this: it runs FULL_HOME and `G28 Z` before setup.
 
-1. Clear the bed and clean the nozzle. Filament on the nozzle makes Z=0 too high.
-2. Run `G28 X Y`.
-3. Heat the bed to 50-60 C and wait.
-4. Move the nozzle to the bed center: `G0 X117.5 Y117.5 F6000`.
+CAUTION: Do not use `PROBE_EDDY_NG_AUTO_SETUP` on this printer. It declares contact about 1 mm above the bed
+(the "predicted rise" test in probe_eddy_ng/autosetup.py `_is_contact`; CONTACT_RATIO does not change it).
 
-WARNING: Watch the printer during the first AUTO_SETUP. Be ready to use the e-stop or pull the power.
+CAUTION: Keep the toolhead high (Z 50-60) while the bed heats and soaks. Bed heat on the coil throws off readings.
 
-5. Run `PROBE_EDDY_NG_AUTO_SETUP`. It touches the bed, taps 3 times to measure the threshold, then calibrates.
-6. Compare the result with the March values above (drive currents 15/16, tap_threshold 400).
-7. Run `SAVE_CONFIG`.
-8. Run `CALIBRATE_EDDY_TEST`. Each height must read within +/-0.025 mm.
-9. Print a first-layer test before any real print.
+1. Run `G28 X Y`.
+2. Heat the bed to 60 C and the nozzle to 170 C (PRINT_START taps at max(print temp - 60, 170) C). Soak 5 min, head high.
+3. Move the nozzle over the bed center: `G0 X117.5 Y117.5`. Do not move X/Y again until ACCEPT.
+4. Run `PROBE_EDDY_NG_SETUP`. Paper test with `TESTZ`, then `ACCEPT`.
+5. Setup may pick DC 15 for both homing and tap. DC 15 taps fail with `Sensor error ([Amplitude])`.
+6. Raise the nozzle about 2 mm, center it, then run `PROBE_EDDY_NG_CALIBRATE DRIVE_CURRENT=16 USE_FOR=tap`. Paper test, `ACCEPT`.
+7. Check: `PROBE_EDDY_NG_CALIBRATION_STATUS` shows homing 15, tap 16.
+8. Check before saving: `G28`, `PROBE_EDDY_NG_TAP` (expect stddev < 0.01), then `CALIBRATE_EDDY_TEST`.
+9. Run `SAVE_CONFIG` (restarts Klipper, heaters off).
+10. Print a first-layer test.
 
-Note: `tap_threshold: 400` is set in eddy-ng.cfg, so SAVE_CONFIG cannot save a measured value.
-Klipper then says to change the config file. Keep 400 or change it after you compare.
-To use 400 directly, run `PROBE_EDDY_NG_AUTO_SETUP THRESHOLD=400`.
+Results 2026-12-18 (hot): CALIBRATE_EDDY_TEST 10.007 / 4.995 / 2.982 / 1.964 / 0.904; tap DC 16 stddev 0.005.
+Kalico v2026.12 refuses a bed mesh if `[bed_mesh] horizontal_move_z` < eddy `home_trigger_height` (2.0): set it to 2.0.
+PRINT_START mesh: `BED_MESH_CALIBRATE METHOD=rapid_scan ADAPTIVE=1`, `adaptive_margin: 5`.
 
 ### 6. Phase correction (after eddy is good)
 
