@@ -96,11 +96,24 @@ After flashing: `sudo systemctl start klipper`. Check that all six MCUs report v
 
 ### 5. Recalibrate eddy-ng
 
-1. Clear the bed.
-2. Run `G28`, then `PROBE_EDDY_NG_AUTO_SETUP` (or the `CALIBRATE_EDDY` macro, which runs SETUP).
-3. Compare the result with the March values above.
-4. Run `CALIBRATE_EDDY_TEST`. Each height must read within ±0.025 mm.
-5. Print a first-layer test before any real print.
+Source: ~/eddy-ng/docs/calibration.md (v0.1-188). Z homing needs the calibration, so do not run a full `G28` first.
+
+1. Clear the bed and clean the nozzle. Filament on the nozzle makes Z=0 too high.
+2. Run `G28 X Y`.
+3. Heat the bed to 50-60 C and wait.
+4. Move the nozzle to the bed center: `G0 X117.5 Y117.5 F6000`.
+
+WARNING: Watch the printer during the first AUTO_SETUP. Be ready to use the e-stop or pull the power.
+
+5. Run `PROBE_EDDY_NG_AUTO_SETUP`. It touches the bed, taps 3 times to measure the threshold, then calibrates.
+6. Compare the result with the March values above (drive currents 15/16, tap_threshold 400).
+7. Run `SAVE_CONFIG`.
+8. Run `CALIBRATE_EDDY_TEST`. Each height must read within +/-0.025 mm.
+9. Print a first-layer test before any real print.
+
+Note: `tap_threshold: 400` is set in eddy-ng.cfg, so SAVE_CONFIG cannot save a measured value.
+Klipper then says to change the config file. Keep 400 or change it after you compare.
+To use 400 directly, run `PROBE_EDDY_NG_AUTO_SETUP THRESHOLD=400`.
 
 ### 6. Phase correction (after eddy is good)
 
